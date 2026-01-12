@@ -1,0 +1,56 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Assignments - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">Assignments</h1>
+  <div class="cards-container">
+    {% if assignments %}
+      {% for assignment_data in assignments %}
+      <div class="card">
+        <h3>{{ assignment_data.assignment.title }}</h3>
+        <p>{{ assignment_data.assignment.description|truncatewords:20 }}</p>
+        <small>Subject: {{ assignment_data.assignment.subject.name }}</small><br>
+        <small>Due: {{ assignment_data.assignment.due_date|date:"M d, Y H:i" }}</small><br>
+        {% if assignment_data.is_submitted %}
+          <div style="margin-top: 10px; padding: 8px; background: #e8f5e9; border-radius: 6px; color: #2e7d32; font-size: 14px; font-weight: 600;">
+            ✅ Submitted
+            {% if assignment_data.submission.status == 'graded' and assignment_data.submission.marks %}
+              | Marks: {{ assignment_data.submission.marks }}/{{ assignment_data.assignment.max_marks }}
+            {% endif %}
+          </div>
+          {% if assignment_data.submission.feedback %}
+            <div style="margin-top: 10px; padding: 8px; background: #f5f5f5; border-radius: 6px;">
+              <small><strong>Feedback:</strong> {{ assignment_data.submission.feedback }}</small>
+            </div>
+          {% endif %}
+        {% elif assignment_data.is_overdue %}
+          <div style="margin-top: 10px; padding: 8px; background: #ffebee; border-radius: 6px; color: #c62828; font-size: 14px; font-weight: 600;">
+            ⚠️ Overdue
+          </div>
+          <form method="post" action="{% url 'students:submit_assignment' assignment_data.assignment.id %}" enctype="multipart/form-data" style="margin-top: 10px;">
+            {% csrf_token %}
+            <input type="file" name="submission_file" required>
+            <button type="submit" class="btn" style="margin-top: 10px;">Submit Late</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'students:submit_assignment' assignment_data.assignment.id %}" enctype="multipart/form-data" style="margin-top: 10px;">
+            {% csrf_token %}
+            <input type="file" name="submission_file" required>
+            <button type="submit" class="btn" style="margin-top: 10px;">Submit</button>
+          </form>
+        {% endif %}
+        {% if assignment_data.assignment.assignment_file %}
+          <a href="{{ assignment_data.assignment.assignment_file.url }}" class="btn" style="margin-top: 10px; display: inline-block; background: rgba(156, 39, 176, 0.1); color: #9c27b0;">Download Assignment</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <p style="color: #555; text-align: center;">No assignments available.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

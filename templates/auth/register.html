@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - UniWays</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <style>
+    .register-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+    .register-card {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      max-width: 500px;
+      width: 100%;
+    }
+    .register-card h2 {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    .register-card p {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    .user-type-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .user-type-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .user-type-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: transparent;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #9c27b0;
+    }
+    .btn-register {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin-top: 10px;
+    }
+    .btn-register:hover {
+      transform: translateY(-2px);
+    }
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+    .login-link a {
+      color: #9c27b0;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+    .messages {
+      margin-bottom: 20px;
+    }
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .message.error {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ef5350;
+    }
+    .message.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #4caf50;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <div class="register-card">
+      <h2>📝 Register to UniWays</h2>
+      <p>Create your account to get started</p>
+      
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      <div class="user-type-selector">
+        <div class="user-type-btn active" onclick="selectUserType('student')" id="btn-student">👨‍🎓 Student</div>
+        <div class="user-type-btn" onclick="selectUserType('faculty')" id="btn-faculty">👨‍🏫 Faculty</div>
+      </div>
+      
+      <!-- Student Registration Form -->
+      <form method="post" action="{% url 'register' %}" id="student-form">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="student">
+        
+        <div class="form-group">
+          <label for="phone">Phone Number *</label>
+          <input type="text" id="phone" name="phone" required placeholder="+1234567890">
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="student@example.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="full_name">Full Name *</label>
+          <input type="text" id="full_name" name="full_name" required placeholder="John Doe">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input type="password" id="password" name="password" required minlength="6">
+        </div>
+        
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+        </div>
+        
+        <div class="form-group">
+          <label for="student_id">Student ID *</label>
+          <input type="text" id="student_id" name="student_id" required placeholder="STU-2024-001">
+        </div>
+        
+        <div class="form-group">
+          <label for="department">Department *</label>
+          <input type="text" id="department" name="department" required placeholder="Computer Science">
+        </div>
+        
+        <div class="form-group">
+          <label for="year_of_study">Year of Study *</label>
+          <select id="year_of_study" name="year_of_study" required>
+            <option value="">Select Year</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="Graduate">Graduate</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn-register">Register as Student</button>
+      </form>
+      
+      <!-- Faculty Registration Form -->
+      <form method="post" action="{% url 'register' %}" id="faculty-form" class="hidden">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="faculty">
+        
+        <div class="form-group">
+          <label for="faculty_phone">Phone Number *</label>
+          <input type="text" id="faculty_phone" name="phone" required placeholder="+1234567890">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_email">Email</label>
+          <input type="email" id="faculty_email" name="email" placeholder="faculty@example.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_full_name">Full Name *</label>
+          <input type="text" id="faculty_full_name" name="full_name" required placeholder="Dr. Jane Smith">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_password">Password *</label>
+          <input type="password" id="faculty_password" name="password" required minlength="6">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_confirm_password">Confirm Password *</label>
+          <input type="password" id="faculty_confirm_password" name="confirm_password" required minlength="6">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_id">Faculty ID *</label>
+          <input type="text" id="faculty_id" name="faculty_id" required placeholder="FAC-2024-001">
+        </div>
+        
+        <div class="form-group">
+          <label for="faculty_department">Department *</label>
+          <input type="text" id="faculty_department" name="department" required placeholder="Computer Science">
+        </div>
+        
+        <div class="form-group">
+          <label for="office_room">Office Room</label>
+          <input type="text" id="office_room" name="office_room" placeholder="Room 101">
+        </div>
+        
+        <button type="submit" class="btn-register">Register as Faculty</button>
+      </form>
+      
+      <div class="login-link">
+        <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
+          Already have an account?
+        </p>
+        <a href="{% url 'login' %}">Login here</a>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    function selectUserType(type) {
+      const studentForm = document.getElementById('student-form');
+      const facultyForm = document.getElementById('faculty-form');
+      const studentBtn = document.getElementById('btn-student');
+      const facultyBtn = document.getElementById('btn-faculty');
+      
+      if (type === 'student') {
+        studentForm.classList.remove('hidden');
+        facultyForm.classList.add('hidden');
+        studentBtn.classList.add('active');
+        facultyBtn.classList.remove('active');
+      } else {
+        studentForm.classList.add('hidden');
+        facultyForm.classList.remove('hidden');
+        studentBtn.classList.remove('active');
+        facultyBtn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
+

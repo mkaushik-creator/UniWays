@@ -1,0 +1,39 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Students - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">Students</h1>
+  <p style="color: #555; margin-bottom: 30px;">View students in your department</p>
+
+  {% if students %}
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td>{{ student.student_id }}</td>
+            <td>{{ student.full_name }}</td>
+            <td>{{ student.department }}</td>
+            <td>{{ student.year_of_study }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card">
+      <p style="color: #555; text-align: center;">No students found in your department.</p>
+    </div>
+  {% endif %}
+{% endblock %}
+

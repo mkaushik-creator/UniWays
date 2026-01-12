@@ -1,0 +1,47 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Delete Timetable Entry - UniWays{% endblock %}
+
+{% block content %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+    <h1 class="header">Delete Timetable Entry</h1>
+    <a href="{% url 'students:timetable' %}" style="text-decoration: none; color: #9c27b0; font-weight: 500;">← Back to Timetable</a>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom: 20px; color: #c62828;">⚠️ Confirm Deletion</h3>
+    <p style="margin-bottom: 20px; color: #555; line-height: 1.6;">
+      Are you sure you want to delete this timetable entry?
+    </p>
+    
+    <div style="background: rgba(156, 39, 176, 0.05); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="margin-bottom: 10px;">
+        <strong>Subject:</strong> {{ object.subject.name }} ({{ object.subject.code }})
+      </div>
+      <div style="margin-bottom: 10px;">
+        <strong>Day:</strong> {{ object.get_day_display }}
+      </div>
+      <div style="margin-bottom: 10px;">
+        <strong>Time:</strong> {{ object.start_time|date:"H:i" }} - {{ object.end_time|date:"H:i" }}
+      </div>
+      <div style="margin-bottom: 10px;">
+        <strong>Room:</strong> {{ object.room }}
+      </div>
+      {% if object.faculty %}
+      <div>
+        <strong>Faculty:</strong> {{ object.faculty.full_name }}
+      </div>
+      {% endif %}
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="submit" class="btn" style="background: #c62828; color: white; flex: 1;">Yes, Delete</button>
+        <a href="{% url 'students:timetable' %}" class="btn" style="background: rgba(156, 39, 176, 0.1); color: #9c27b0; border: 2px solid #9c27b0; text-decoration: none; text-align: center; padding: 12px 24px; border-radius: 8px;">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

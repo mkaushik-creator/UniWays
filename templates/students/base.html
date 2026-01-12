@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}UniWays{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script src="{% static 'main.js' %}" defer></script>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <div class="logo-container">
+        <div class="logo-icon"></div>
+        <h2>UniWays</h2>
+      </div>
+      <a href="{% url 'students:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'index' %}class="active"{% endif %}>🏠 Dashboard</a>
+      <a href="{% url 'students:attendance' %}" {% if request.resolver_match.url_name == 'attendance' %}class="active"{% endif %}>📊 Attendance</a>
+      <a href="{% url 'students:assignments' %}" {% if request.resolver_match.url_name == 'assignments' %}class="active"{% endif %}>📝 Assignments</a>
+      <a href="{% url 'students:timetable' %}" {% if request.resolver_match.url_name == 'timetable' %}class="active"{% endif %}>📅 Timetable</a>
+      <a href="{% url 'students:study_material' %}" {% if request.resolver_match.url_name == 'study_material' or request.resolver_match.url_name == 'notes' or request.resolver_match.url_name == 'lecture_video' %}class="active"{% endif %}>📚 Study Material</a>
+      <a href="{% url 'students:notices' %}" {% if request.resolver_match.url_name == 'notices' %}class="active"{% endif %}>📢 Notices</a>
+    </div>
+    <div>
+      <hr>
+      {% if student %}
+      <p>👤 {{ student.full_name }}<br><small>Student</small></p>
+      {% else %}
+      <p>👤 Student<br><small>Student</small></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="search-container">
+        <input type="text" placeholder="Search...">
+      </div>
+      <div class="profile-container">
+        {% if student %}
+          {% if student.profile_picture %}
+            <img src="{{ student.profile_picture.url }}" alt="Profile" class="avatar-img">
+          {% else %}
+            <div class="avatar">{{ student.full_name|slice:":2"|upper }}</div>
+          {% endif %}
+          <div class="profile-name">{{ student.full_name }}</div>
+        {% else %}
+          <div class="avatar">ST</div>
+          <div class="profile-name">Student</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
+

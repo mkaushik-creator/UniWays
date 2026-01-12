@@ -1,0 +1,13 @@
+{% for field in form %}
+<div class="form-group{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}
+  <small style="display:block; color:#777; margin-top:4px;">{{ field.help_text }}</small>
+  {% endif %}
+  {% for error in field.errors %}
+  <div class="error-text">{{ error }}</div>
+  {% endfor %}
+</div>
+{% endfor %}
+

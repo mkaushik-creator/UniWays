@@ -1,0 +1,54 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Grade Submission - UniWays{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 class="header">Grade Submission</h1>
+    <a href="{% url 'faculty:assignment_submissions' assignment.id %}" class="btn btn-secondary">← Back to Submissions</a>
+  </div>
+
+  <div class="form-card">
+    <div style="margin-bottom: 30px; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+      <h3 style="margin-top: 0;">Assignment: {{ assignment.title }}</h3>
+      <p><strong>Student:</strong> {{ submission.student.full_name }} ({{ submission.student.student_id }})</p>
+      <p><strong>Subject:</strong> {{ assignment.subject.name }}</p>
+      <p><strong>Max Marks:</strong> {{ assignment.max_marks }}</p>
+      <p><strong>Submitted At:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+      {% if submission.submission_file %}
+      <p><strong>Submission File:</strong> <a href="{{ submission.submission_file.url }}" target="_blank" class="btn" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">📄 View File</a></p>
+      {% endif %}
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="id_marks">Marks * (out of {{ assignment.max_marks }})</label>
+        <input type="number" name="marks" id="id_marks" 
+               value="{{ form.marks.value|default:submission.marks|default:'' }}" 
+               min="0" max="{{ assignment.max_marks }}" step="0.01" required
+               style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+        {% if form.marks.errors %}
+        <div class="error-text">{{ form.marks.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="id_feedback">Feedback (Optional)</label>
+        <textarea name="feedback" id="id_feedback" rows="4" 
+                  style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit;">{{ form.feedback.value|default:submission.feedback|default:'' }}</textarea>
+        {% if form.feedback.errors %}
+        <div class="error-text">{{ form.feedback.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions" style="margin-top: 20px;">
+        <button type="submit" class="btn">Save Grade</button>
+        <a href="{% url 'faculty:assignment_submissions' assignment.id %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

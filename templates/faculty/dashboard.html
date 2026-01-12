@@ -1,0 +1,68 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Faculty Dashboard - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">Welcome, {{ faculty.full_name }} 👋</h1>
+  <p style="color: #555; margin-bottom: 30px; font-size: 16px;">Faculty Dashboard - Manage your classes and students</p>
+
+  <div class="cards-container">
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+      <h3>Teaching Snapshot</h3>
+      <p>Overview of your current workload</p>
+      <div class="pill-list" style="margin-top: 15px;">
+        <span>{{ total_subjects }} Subjects</span>
+        <span>{{ total_assignments }} Assignments</span>
+        <span>{{ pending_submissions }} Pending Reviews</span>
+        <span>{{ materials_count }} Study Materials</span>
+        <span>{{ notice_count }} Notices</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">⚡</div>
+      <h3>Faculty Workspace</h3>
+      <p>Access your daily teaching tools</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+        <a href="{% url 'faculty:attendance' %}" class="btn">Mark Attendance (Faculty)</a>
+        <a href="{% url 'faculty:assignments' %}" class="btn">Manage Assignments</a>
+        <a href="{% url 'faculty:study_material' %}" class="btn">Share Study Material</a>
+        <a href="{% url 'faculty:notices' %}" class="btn">Post Notices</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">📢</div>
+      <h3>Recent Notices</h3>
+      <p>Your latest announcements</p>
+      {% if recent_notices %}
+        {% for notice in recent_notices %}
+        <div style="margin-top: 15px; padding: 10px; background: rgba(156, 39, 176, 0.05); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #555; font-size: 14px;">{{ notice.title }}</span>
+            <small style="color: #777;">{{ notice.created_at|timesince }} ago</small>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="margin-top: 15px; padding: 10px; background: rgba(156, 39, 176, 0.05); border-radius: 8px;">
+          <span style="color: #555; font-size: 14px;">No recent notices</span>
+        </div>
+      {% endif %}
+      <a href="{% url 'faculty:notices' %}" class="btn" style="margin-top: 15px; display: inline-block;">View All Notices</a>
+    </div>
+  </div>
+
+  <div class="cards-container" style="margin-top: 20px;">
+    {% for card in dashboard_cards %}
+    <div class="card study-option-card">
+      <h3>{{ card.title }}</h3>
+      <p>{{ card.description }}</p>
+      <a href="{% url card.url_name %}" class="btn" style="margin-top: 15px;">Open {{ card.title }}</a>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+

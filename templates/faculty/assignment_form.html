@@ -1,0 +1,27 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block content %}
+  {% with is_edit=form.instance.pk %}
+  <div class="page-header">
+    <h1 class="header">{% if is_edit %}Edit Assignment{% else %}New Assignment{% endif %}</h1>
+    <a href="{% url 'faculty:assignments' %}" class="btn btn-secondary">Back to Assignments</a>
+  </div>
+  {% endwith %}
+
+  <div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+      {% include 'faculty/includes/form_fields.html' with form=form %}
+      <div class="form-actions">
+        <button type="submit" class="btn">Save Assignment</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

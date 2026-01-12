@@ -1,0 +1,36 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Attendance - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">Attendance Overview</h1>
+  <div class="card">
+    <h3>Overall Attendance: {{ overall_attendance }}%</h3>
+    <p>Keep it above 75% to be eligible for exams.</p>
+  </div>
+
+  {% if attendance_list %}
+  <table>
+    <tr>
+      <th>Subject</th>
+      <th>Total Classes</th>
+      <th>Attended</th>
+      <th>Percentage</th>
+    </tr>
+    {% for attendance_data in attendance_list %}
+    <tr>
+      <td>{{ attendance_data.subject.name }}</td>
+      <td>{{ attendance_data.total_classes }}</td>
+      <td>{{ attendance_data.attended }}</td>
+      <td>{{ attendance_data.percentage }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="card">
+    <p style="color: #555; text-align: center;">No attendance records found.</p>
+  </div>
+  {% endif %}
+{% endblock %}
+

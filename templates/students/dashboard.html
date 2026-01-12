@@ -1,0 +1,53 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">Welcome to UniWays 👋</h1>
+  <p style="color: #555; margin-bottom: 30px; font-size: 16px;">Your comprehensive student-faculty management system</p>
+
+  <div class="cards-container">
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+      <h3>Dashboard Overview</h3>
+      <p>Monitor your academic progress and activities</p>
+      <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+        <span style="background: rgba(156, 39, 176, 0.1); color: #9c27b0; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;">{{ overall_attendance }}% Attendance</span>
+        <span style="background: rgba(156, 39, 176, 0.1); color: #9c27b0; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;">{{ total_assignments }} Assignments</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">⚡</div>
+      <h3>Quick Actions</h3>
+      <p>Access your most used features</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+        <a href="{% url 'students:attendance' %}" class="btn">View Attendance</a>
+        <a href="{% url 'students:assignments' %}" class="btn">Submit Assignment</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 48px; margin-bottom: 15px;">🔔</div>
+      <h3>Recent Notices</h3>
+      <p>Stay updated with latest announcements</p>
+      {% if recent_notices %}
+        {% for notice in recent_notices %}
+        <div style="margin-top: 15px; padding: 10px; background: rgba(156, 39, 176, 0.05); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #555; font-size: 14px;">{{ notice.title }}</span>
+            <small style="color: #777;">{{ notice.created_at|timesince }} ago</small>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="margin-top: 15px; padding: 10px; background: rgba(156, 39, 176, 0.05); border-radius: 8px;">
+          <span style="color: #555; font-size: 14px;">No recent notices</span>
+        </div>
+      {% endif %}
+      <a href="{% url 'students:notices' %}" class="btn" style="margin-top: 15px; display: inline-block;">View All Notices</a>
+    </div>
+  </div>
+{% endblock %}
+

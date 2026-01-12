@@ -1,0 +1,145 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Attendance Management - UniWays{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="header">Attendance Management</h1>
+      <p style="color: #555;">Mark attendance for your subjects and review recent records.</p>
+    </div>
+    {% if subjects %}
+    <form method="get" class="filter-form">
+      <label for="subject-filter" style="font-weight:600;">View Records:</label>
+      <select name="subject" id="subject-filter">
+        <option value="">All subjects</option>
+        {% for subject in subjects %}
+        <option value="{{ subject.id }}" {% if selected_subject and subject.id == selected_subject.id %}selected{% endif %}>
+          {{ subject.name }} ({{ subject.code }})
+        </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Apply</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="cards-container">
+    {% for subject in subjects %}
+    <div class="card">
+      <h3>{{ subject.name }} ({{ subject.code }})</h3>
+      <p>Department: {{ subject.department }}</p>
+      <a href="?subject={{ subject.id }}" class="btn btn-secondary" style="margin-top: 15px;">View Recent Records</a>
+    </div>
+    {% empty %}
+    <div class="card">
+      <p style="color: #555; text-align: center;">Your subjects will appear here once assigned.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if subjects %}
+  <div class="form-card mt-20">
+    <h3>Mark Attendance (Faculty)</h3>
+    <p style="color:#666; margin-bottom:20px;">Select subject and date, then mark each student as Present or Absent. You can mark multiple students at once.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="subject">Subject *</label>
+          <select name="subject" id="subject" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+            <option value="">Select Subject</option>
+            {% for subject in subjects %}
+            <option value="{{ subject.id }}" {% if selected_subject and subject.id == selected_subject.id %}selected{% endif %}>{{ subject.name }} ({{ subject.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">Date *</label>
+          <input type="date" name="date" id="date" value="{% now 'Y-m-d' %}" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+        </div>
+      </div>
+      
+      {% if students_by_year %}
+      <div class="form-group" style="margin-top:20px;">
+        <label style="font-weight: 600; margin-bottom: 15px; display: block;">Mark Attendance for Students</label>
+        <div style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 15px; max-height: 500px; overflow-y: auto; background: #f9f9f9;">
+          {% for year, students in students_by_year.items %}
+          <div style="margin-bottom: 30px;">
+            <h4 style="color: #9c27b0; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #9c27b0; font-size: 16px; font-weight: 600;">{{ year }}</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;">
+              {% for student in students %}
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: white; border: 1px solid #e0e0e0; border-radius: 6px;">
+                <div style="flex: 1;">
+                  <div style="font-weight: 500; color: #333; margin-bottom: 4px;">{{ student.full_name }}</div>
+                  <div style="font-size: 12px; color: #666;">ID: {{ student.student_id }}</div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-left: 15px;">
+                  <label style="display: flex; align-items: center; cursor: pointer; padding: 6px 12px; background: #4caf50; color: white; border-radius: 4px; font-size: 13px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#45a049'" onmouseout="this.style.backgroundColor='#4caf50'">
+                    <input type="radio" name="student_{{ student.id }}" value="present" style="margin-right: 6px; cursor: pointer;" onclick="this.closest('label').style.backgroundColor='#45a049'; this.closest('div').querySelector('label:last-child').style.backgroundColor='#f44336';">
+                    Present
+                  </label>
+                  <label style="display: flex; align-items: center; cursor: pointer; padding: 6px 12px; background: #f44336; color: white; border-radius: 4px; font-size: 13px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#da190b'" onmouseout="this.style.backgroundColor='#f44336'">
+                    <input type="radio" name="student_{{ student.id }}" value="absent" style="margin-right: 6px; cursor: pointer;" onclick="this.closest('label').style.backgroundColor='#da190b'; this.closest('div').querySelector('label:first-child').style.backgroundColor='#4caf50';">
+                    Absent
+                  </label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      
+      <div class="form-actions" style="margin-top:20px;">
+        <button type="submit" class="btn">Save Attendance</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="record-table-container">
+    <h3 style="margin-bottom: 15px;">Recent Attendance Records{% if selected_subject %} - {{ selected_subject.name }}{% endif %}</h3>
+    {% if recent_attendance %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Subject</th>
+          <th>Student</th>
+          <th>Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in recent_attendance %}
+        <tr>
+          <td>{{ record.date|date:"M d, Y" }}</td>
+          <td>{{ record.subject.name }}</td>
+          <td>{{ record.student.full_name }}</td>
+          <td>
+            <span class="
+              {% if record.status == 'present' %}status-present
+              {% elif record.status == 'absent' %}status-absent
+              {% elif record.status == 'late' %}status-late
+              {% else %}badge badge-blue{% endif %}
+            ">
+              {{ record.get_status_display }}
+            </span>
+          </td>
+          <td>{{ record.remarks|default:'-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card">
+      <p style="color:#555;">No attendance records found for the selected view.</p>
+    </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

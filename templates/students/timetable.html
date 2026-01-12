@@ -1,0 +1,239 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Timetable - UniWays{% endblock %}
+
+{% block extra_css %}
+<style>
+  .timetable-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  .timetable-table th,
+  .timetable-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .timetable-table th {
+    background: rgba(156, 39, 176, 0.1);
+    color: #9c27b0;
+    font-weight: 600;
+  }
+  .subject-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .badge-purple { background: rgba(156, 39, 176, 0.2); color: #9c27b0; }
+  .badge-blue { background: rgba(33, 150, 243, 0.2); color: #2196f3; }
+  .badge-green { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+  .badge-pink { background: rgba(233, 30, 99, 0.2); color: #e91e63; }
+  .faculty-name {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% if messages %}
+  <div style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div style="padding: 12px; border-radius: 8px; margin-bottom: 10px; 
+                {% if message.tags == 'error' %}background: #ffebee; color: #c62828; border: 1px solid #ef5350;
+                {% elif message.tags == 'success' %}background: #e8f5e9; color: #2e7d32; border: 1px solid #4caf50;
+                {% else %}background: #e3f2fd; color: #1565c0; border: 1px solid #42a5f5;{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+    <h1 class="header">Weekly Timetable</h1>
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <div class="view-toggle">
+        <button class="toggle-btn active" data-view="weekly" onclick="toggleView('weekly')">Weekly View</button>
+        <button class="toggle-btn" data-view="daily" onclick="toggleView('daily')">Daily View</button>
+      </div>
+      <a href="{% url 'students:timetable_add' %}" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; margin-left: 10px;">➕ Add Entry</a>
+    </div>
+  </div>
+  
+  <!-- Quick Add Button (also at top for visibility) -->
+  <div style="margin-bottom: 20px;">
+    <a href="{% url 'students:timetable_add' %}" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">➕ Add New Timetable Entry</a>
+  </div>
+
+  <!-- Weekly View -->
+  <div id="weekly-view" class="timetable-container">
+    {% if timetable %}
+      {% regroup timetable by day as day_groups %}
+      <div class="timetable-card">
+        <table class="timetable-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Monday</th>
+              <th>Tuesday</th>
+              <th>Wednesday</th>
+              <th>Thursday</th>
+              <th>Friday</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for time_slot in time_slots %}
+            <tr>
+              <td class="time-slot">{{ time_slot }}</td>
+              {% for day in days %}
+              <td>
+                {% for entry in timetable %}
+                  {% if entry.day == day %}
+                    {% with start_time=entry.start_time|date:"H:i" %}
+                      {% with slot_start=time_slot|slice:":5" %}
+                        {% if start_time == slot_start or start_time|slice:":2" == slot_start|slice:":2" %}
+                        <div style="margin-bottom: 8px;">
+                          <div class="subject-badge badge-purple">{{ entry.subject.name }}</div>
+                          {% if entry.faculty %}
+                          <div class="faculty-name">{{ entry.faculty.full_name }}</div>
+                          {% endif %}
+                          <small style="color: #999;">{{ entry.room }}</small>
+                        </div>
+                        {% endif %}
+                      {% endwith %}
+                    {% endwith %}
+                  {% endif %}
+                {% endfor %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- List View with Actions -->
+      <div class="card" style="margin-top: 30px;">
+        <h3 style="margin-bottom: 20px; color: #2c3e50;">All Entries</h3>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          {% for entry in timetable %}
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(156, 39, 176, 0.05); border-radius: 8px; flex-wrap: wrap; gap: 10px;">
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                <div>
+                  <strong style="color: #2c3e50;">{{ entry.subject.name }}</strong>
+                  <div style="font-size: 12px; color: #666; margin-top: 4px;">
+                    {{ entry.get_day_display }} | {{ entry.start_time|date:"H:i" }} - {{ entry.end_time|date:"H:i" }} | {{ entry.room }}
+                  </div>
+                  {% if entry.faculty %}
+                  <div style="font-size: 12px; color: #999; margin-top: 2px;">Faculty: {{ entry.faculty.full_name }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <a href="{% url 'students:timetable_edit' entry.pk %}" style="padding: 8px 16px; background: rgba(33, 150, 243, 0.1); color: #2196f3; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap;">✏️ Edit</a>
+              <a href="{% url 'students:timetable_delete' entry.pk %}" style="padding: 8px 16px; background: rgba(244, 67, 54, 0.1); color: #f44336; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap;">🗑️ Delete</a>
+            </div>
+          </div>
+          {% empty %}
+          <p style="color: #555; text-align: center; padding: 20px;">No timetable entries found. Click "Add Entry" to create one.</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <p style="color: #555; text-align: center;">No timetable entries found. <a href="{% url 'students:timetable_add' %}" style="color: #9c27b0; text-decoration: none;">Click here to add one</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Daily View -->
+  <div id="daily-view" class="timetable-container" style="display: none;">
+    <div class="day-selector">
+      {% for day in days %}
+      <button class="day-btn {% if forloop.first %}active{% endif %}" data-day="{{ day }}" onclick="showDay('{{ day }}')">{{ day|title }}</button>
+      {% endfor %}
+    </div>
+
+    {% for day in days %}
+    <div id="{{ day }}" class="daily-schedule {% if forloop.first %}active{% endif %}" {% if not forloop.first %}style="display: none;"{% endif %}>
+      {% for entry in timetable %}
+        {% if entry.day == day %}
+        <div class="card">
+          <div class="schedule-item" style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <div class="time-badge">{{ entry.start_time|date:"H:i" }} - {{ entry.end_time|date:"H:i" }}</div>
+              <div class="subject-details">
+                <div class="subject-badge badge-purple">{{ entry.subject.name }}</div>
+                {% if entry.faculty %}
+                <div class="faculty-name">{{ entry.faculty.full_name }}</div>
+                {% endif %}
+                <small>{{ entry.room }}</small>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-left: 15px;">
+              <a href="{% url 'students:timetable_edit' entry.pk %}" style="padding: 6px 12px; background: rgba(33, 150, 243, 0.1); color: #2196f3; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 500;">✏️ Edit</a>
+              <a href="{% url 'students:timetable_delete' entry.pk %}" style="padding: 6px 12px; background: rgba(244, 67, 54, 0.1); color: #f44336; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 500;">🗑️ Delete</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      {% empty %}
+        <div class="card">
+          <p style="color: #555; text-align: center;">No classes scheduled for {{ day|title }}.</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    function toggleView(view) {
+      const weeklyView = document.getElementById('weekly-view');
+      const dailyView = document.getElementById('daily-view');
+      const buttons = document.querySelectorAll('.toggle-btn');
+
+      if (view === 'weekly') {
+        weeklyView.style.display = 'block';
+        dailyView.style.display = 'none';
+      } else {
+        weeklyView.style.display = 'none';
+        dailyView.style.display = 'block';
+      }
+
+      buttons.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.view === view) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    function showDay(day) {
+      const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+      const buttons = document.querySelectorAll('.day-btn');
+
+      days.forEach(d => {
+        const elem = document.getElementById(d);
+        if (elem) {
+          elem.style.display = d === day ? 'block' : 'none';
+        }
+      });
+
+      buttons.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.day === day) {
+          btn.classList.add('active');
+        }
+      });
+    }
+  </script>
+{% endblock %}
+

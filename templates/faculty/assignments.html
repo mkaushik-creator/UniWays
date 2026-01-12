@@ -1,0 +1,42 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Assignments - UniWays{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 class="header">Assignments</h1>
+    <a href="{% url 'faculty:assignment_create' %}" class="btn">➕ New Assignment</a>
+  </div>
+
+  {% if assignment_data %}
+    <div class="cards-container">
+      {% for item in assignment_data %}
+      <div class="card">
+        <h3>{{ item.assignment.title }}</h3>
+        <p><strong>Subject:</strong> {{ item.assignment.subject.name }}</p>
+        <p><strong>Due Date:</strong> {{ item.assignment.due_date|date:"M d, Y H:i" }}</p>
+        <p><strong>Max Marks:</strong> {{ item.assignment.max_marks }}</p>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+          <span class="badge badge-blue">{{ item.total_submissions }} Submissions</span>
+          <span class="badge badge-green">{{ item.graded }} Graded</span>
+          <span class="badge badge-red">{{ item.pending }} Pending</span>
+        </div>
+        
+        <div style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="{% url 'faculty:assignment_submissions' item.assignment.id %}" class="btn" style="flex: 1; text-align: center;">View Submissions</a>
+          <a href="{% url 'faculty:assignment_update' item.assignment.id %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Edit</a>
+          <a href="{% url 'faculty:assignment_delete' item.assignment.id %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Delete</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p style="color: #555; text-align: center;">No assignments created yet.</p>
+      <a href="{% url 'faculty:assignment_create' %}" class="btn" style="margin-top: 15px; display: inline-block;">Create Your First Assignment</a>
+    </div>
+  {% endif %}
+{% endblock %}
+

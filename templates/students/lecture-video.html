@@ -1,0 +1,50 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Lecture Videos - UniWays{% endblock %}
+
+{% block content %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+    <h1 class="header">Lecture Videos 🎥</h1>
+    <a href="{% url 'students:study_material' %}" style="text-decoration: none; color: #9c27b0; font-weight: 500;">← Back to Study Material</a>
+  </div>
+
+  <div class="cards-container">
+    {% if videos %}
+      {% for video in videos %}
+      <div class="card">
+        <h3>{{ video.title }}</h3>
+        <p>{{ video.description|truncatewords:20|default:"No description available." }}</p>
+        <small>Subject: {{ video.subject.name }}</small><br>
+        <small>📅 Uploaded: {{ video.uploaded_at|date:"M d, Y" }}</small>
+        {% if video.duration %}
+        <small> | ⏱️ Duration: {{ video.duration }}</small>
+        {% endif %}
+        <br><br>
+        <div style="background: #f0f0f0; border-radius: 10px; padding: 60px; text-align: center; margin-bottom: 15px; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+          {% if video.video_url %}
+            <iframe width="100%" height="315" src="{{ video.video_url|safe }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 8px;"></iframe>
+          {% elif video.file %}
+            <video controls width="100%" style="border-radius: 8px; max-height: 400px;">
+              <source src="{{ video.file.url }}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          {% else %}
+            <div style="font-size: 48px;">▶️</div>
+            <p style="color: #666; margin-top: 10px;">Video Player</p>
+            <p style="color: #999; font-size: 12px; margin-top: 5px;">No video available</p>
+          {% endif %}
+        </div>
+        {% if video.file %}
+        <a href="{{ video.file.url }}" class="btn" download>📥 Download Video</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <p style="color: #555; text-align: center;">No lecture videos available.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

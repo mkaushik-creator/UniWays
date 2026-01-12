@@ -1,0 +1,45 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Study Material - UniWays{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 class="header">Study Material</h1>
+    <a href="{% url 'faculty:study_material_create' %}" class="btn">➕ Upload Material</a>
+  </div>
+
+  {% if materials %}
+    <div class="cards-container">
+      {% for material in materials %}
+      <div class="card">
+        <h3>{{ material.title }}</h3>
+        <p><strong>Subject:</strong> {{ material.subject.name }}</p>
+        <p><strong>Type:</strong> {{ material.get_material_type_display }}</p>
+        {% if material.description %}
+        <p style="color: #666; margin-top: 10px;">{{ material.description|truncatewords:20 }}</p>
+        {% endif %}
+        <div style="margin-top: 15px; display:flex; gap:10px; flex-wrap:wrap;">
+          {% if material.file %}
+          <a href="{{ material.file.url }}" class="btn" style="display: inline-block;">📥 Download</a>
+          {% endif %}
+          {% if material.video_url %}
+          <a href="{{ material.video_url }}" target="_blank" class="btn" style="display: inline-block; background: rgba(244, 67, 54, 0.1); color: #f44336; border: 2px solid #f44336;">🎥 Watch Video</a>
+          {% endif %}
+        </div>
+        <small style="color: #777; display: block; margin-top: 10px;">Uploaded: {{ material.uploaded_at|date:"M d, Y" }}</small>
+        <div style="margin-top: 15px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{% url 'faculty:study_material_update' material.id %}" class="btn btn-secondary">Edit</a>
+          <a href="{% url 'faculty:study_material_delete' material.id %}" class="btn btn-secondary">Delete</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p style="color: #555; text-align: center;">No study materials uploaded yet.</p>
+      <a href="{% url 'faculty:study_material_create' %}" class="btn" style="margin-top: 15px; display: inline-block;">Upload Your First Material</a>
+    </div>
+  {% endif %}
+{% endblock %}
+

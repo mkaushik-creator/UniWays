@@ -1,0 +1,90 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Profile - UniWays{% endblock %}
+
+{% block content %}
+  <h1 class="header">User Profile 👤</h1>
+
+  <div class="cards-container">
+    <div class="card" style="text-align: center;">
+      {% if student_profile.profile_picture %}
+        <img src="{{ student_profile.profile_picture.url }}" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);">
+      {% else %}
+        <div style="width: 120px; height: 120px; background: var(--accent-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 48px; color: white; box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);">
+          {{ student_profile.full_name|slice:":2"|upper }}
+        </div>
+      {% endif %}
+      <h2 style="margin-bottom: 10px; color: #2c3e50;">{{ student_profile.full_name }}</h2>
+      <p style="color: #9c27b0; font-weight: 600; margin-bottom: 20px;">Student</p>
+      <button class="btn">Edit Profile</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 20px; color: #2c3e50;">📋 Personal Information</h3>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Full Name</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.user.get_full_name|default:student_profile.user.username }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Email</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.user.email|default:"Not provided" }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Phone</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.phone|default:"Not provided" }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #777; font-weight: 500;">Address</span>
+          <span style="color: #2c3e50; font-weight: 600; text-align: right;">{{ student_profile.address|default:"Not provided" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 20px; color: #2c3e50;">🎓 Academic Information</h3>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Student ID</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.student_id }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Department</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.department }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0;">
+          <span style="color: #777; font-weight: 500;">Year of Study</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.get_year_of_study_display }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #777; font-weight: 500;">CGPA</span>
+          <span style="color: #2c3e50; font-weight: 600;">{{ student_profile.cgpa|floatformat:2 }}/4.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 20px; color: #2c3e50;">📊 Statistics</h3>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+        <div style="text-align: center; padding: 15px; background: rgba(156, 39, 176, 0.05); border-radius: 12px;">
+          <div style="font-size: 24px; font-weight: 700; color: #9c27b0; margin-bottom: 5px;">{{ total_courses }}</div>
+          <div style="font-size: 12px; color: #777;">Current Courses</div>
+        </div>
+        <div style="text-align: center; padding: 15px; background: rgba(156, 39, 176, 0.05); border-radius: 12px;">
+          <div style="font-size: 24px; font-weight: 700; color: #9c27b0; margin-bottom: 5px;">{{ attendance_percentage }}%</div>
+          <div style="font-size: 12px; color: #777;">Attendance</div>
+        </div>
+        <div style="text-align: center; padding: 15px; background: rgba(156, 39, 176, 0.05); border-radius: 12px;">
+          <div style="font-size: 24px; font-weight: 700; color: #9c27b0; margin-bottom: 5px;">{{ total_assignments }}</div>
+          <div style="font-size: 12px; color: #777;">Assignments</div>
+        </div>
+        <div style="text-align: center; padding: 15px; background: rgba(156, 39, 176, 0.05); border-radius: 12px;">
+          <div style="font-size: 24px; font-weight: 700; color: #9c27b0; margin-bottom: 5px;">{{ achievements }}</div>
+          <div style="font-size: 12px; color: #777;">Achievements</div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

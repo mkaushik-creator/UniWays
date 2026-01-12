@@ -1,0 +1,62 @@
+{% extends 'faculty/base.html' %}
+{% load static %}
+
+{% block title %}Notices - UniWays{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 class="header">Notices</h1>
+    <a href="{% url 'faculty:notice_create' %}" class="btn">➕ Post Notice</a>
+  </div>
+
+  <h3>Your Notices</h3>
+  {% if personal_notices %}
+    <div class="cards-container">
+      {% for notice in personal_notices %}
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+          <h3>{{ notice.title }}</h3>
+          <span class="badge {% if notice.priority == 'urgent' %}badge-red{% elif notice.priority == 'high' %}badge-purple{% else %}badge-blue{% endif %}">
+            {{ notice.get_priority_display }}
+          </span>
+        </div>
+        <p style="color: #666; margin-bottom: 10px;">{{ notice.content|truncatewords:40 }}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+          <small style="color: #777;">{{ notice.created_at|date:"M d, Y" }}</small>
+          <span class="badge {% if notice.is_active %}badge-green{% else %}badge-red{% endif %}">
+            {% if notice.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </div>
+        <div style="margin-top: 15px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{% url 'faculty:notice_update' notice.id %}" class="btn btn-secondary">Edit</a>
+          <a href="{% url 'faculty:notice_delete' notice.id %}" class="btn btn-secondary">Delete</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="margin-top: 20px;">
+      <p style="color: #555; text-align: center;">You have not posted any notices yet.</p>
+      <a href="{% url 'faculty:notice_create' %}" class="btn" style="margin-top: 15px; display: inline-block;">Post Your First Notice</a>
+    </div>
+  {% endif %}
+
+  <h3 style="margin-top:40px;">Global Notices</h3>
+  {% if global_notices %}
+    <div class="cards-container">
+      {% for notice in global_notices %}
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>{{ notice.title }}</h3>
+          <span class="badge badge-purple">Admin</span>
+        </div>
+        <p style="color:#666; margin-top:10px;">{{ notice.content|truncatewords:35 }}</p>
+        <small style="color:#777; display:block; margin-top:10px;">{{ notice.created_at|date:"M d, Y" }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:#777;">No global notices available right now.</p>
+  {% endif %}
+{% endblock %}
+
